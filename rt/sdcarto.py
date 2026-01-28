@@ -417,6 +417,11 @@ class SDCarto(GeoAxes):
         cax = self.inset_axes(cpos, transform=self.transAxes)
         cb = fig.colorbar(im, ax=self, cax=cax)
         cb.set_label("Obscuration")
+        cb.outline.set_edgecolor("black")
+        cb.outline.set_linewidth(0.8)
+        cb.ax.tick_params(colors="black", width=0.8, length=3)
+        cb.ax.yaxis.label.set_color("black")
+        cb.ax.set_facecolor("white")
         return
 
     def overlay_fov(
@@ -551,6 +556,11 @@ class SDCarto(GeoAxes):
         cax = self.inset_axes(cpos, transform=self.transAxes)
         cb = fig.colorbar(im, ax=self, cax=cax)
         cb.set_label(label)
+        cb.outline.set_edgecolor("black")
+        cb.outline.set_linewidth(0.8)
+        cb.ax.tick_params(colors="black", width=0.8, length=3)
+        cb.ax.yaxis.label.set_color("black")
+        cb.ax.set_facecolor("white")
         return
 
     def overlay_tec(
@@ -605,6 +615,11 @@ class SDCarto(GeoAxes):
             orientation="horizontal",
         )
         cb.set_label(label)
+        cb.outline.set_edgecolor("black")
+        cb.outline.set_linewidth(0.8)
+        cb.ax.tick_params(colors="black", width=0.8, length=3)
+        cb.ax.xaxis.label.set_color("black")
+        cb.ax.set_facecolor("white")
         return
 
     def overlay_point(

@@ -97,10 +97,13 @@ class GEMINI2d(object):
                     )
                     * 1e-6
                 )
-        logger.info(f"Index: {intp_edens_xlim_index}")
+        logger.info(f"Index: {intp_edens_xlim_index} to {intp_edens_xlim_index-1}")
         if intp_edens_xlim_index:
+            print("cccccccccccccccccc", intp_edens_xlim_index, intp_edens_xlim_index-1)
             for j in range(intp_edens_xlim_index, len(lats)):
-                self.param[:, j] = self.param[:, intp_edens_xlim_index]
+                # print(self.param[:, j])
+                self.param[:, j] = self.param[:, intp_edens_xlim_index-1]
+                # print(self.param[:, j])
         if to_file:
             savemat(to_file, dict(ne=self.param))
         return self.param, alts

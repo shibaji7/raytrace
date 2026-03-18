@@ -109,6 +109,8 @@ class Trace(object):
                 self.radar.fov[1][: self.cfg.slant_gate_of_radar, self.beam],
             )
             dist = np.array([GC(p, (latx, lonx)).km for latx, lonx in zip(lats, lons)])
+            self.intp_edens_xlim_index = np.abs(dist - self.cfg.edens_horizontal_interpolation).argmin()
+            logger.info(f"Index: {self.intp_edens_xlim_index}")
             dist, lats, lons = (
                 np.insert(dist, 0, 0),
                 np.insert(lats, 0, lat),
@@ -121,8 +123,8 @@ class Trace(object):
             dist = np.linspace(
                 0, self.cfg.max_ground_range_km, self.cfg.number_of_ground_step_km
             )
-            self.intp_edens_xlim_index = np.abs(dist - 1700).argmin()
-            logger.info(f"Index: {self.intp_edens_xlim_index}")
+            self.intp_edens_xlim_index = np.abs(dist - self.cfg.edens_horizontal_interpolation).argmin()
+            logger.info(f"Index noxxx: {self.intp_edens_xlim_index}")
             for d in dist:
                 x = gc.destination(p, bearing, distance=d)
                 lats.append(x[0])

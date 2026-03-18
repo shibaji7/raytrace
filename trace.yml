@@ -1,4 +1,4 @@
-name: trace
+name: rtce
 channels:
   - conda-forge
   - defaults

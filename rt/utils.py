@@ -40,6 +40,7 @@ pconst = {
 
 
 def read_params_2D(fname: str = None):
+    fname = fname if fname else str(Path(__file__).parent / "config2D.json")
     logger.info(f"Load config files: {fname}")
     with open(fname, "r") as f:
         cfg = json.load(f, object_hook=lambda x: SimpleNamespace(**x))

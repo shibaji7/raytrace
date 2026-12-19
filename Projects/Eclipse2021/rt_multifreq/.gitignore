@@ -1,0 +1,4 @@
+# run logs and MATLAB crash dumps
+corrected/logs/
+# superseded 08:15 UT text
+figures_out/Figure07_08_text.md

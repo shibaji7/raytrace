@@ -89,6 +89,17 @@ class GITM2d(object):
         glon = self.store["glon"]
         galt = self.store["alt"]
         out, ix = np.zeros((len(alts), n)) * np.nan, 0
+        dist = kwrds.get("dist", None)
+        edit_enabled = all(
+            hasattr(self.cfg, key)
+            for key in (
+                "edit_edens_multiplier",
+                "edit_edens_loc_km",
+                "edit_edens_height_km",
+                "edit_edens_thickness_km",
+                "edit_edens_spread_km",
+            )
+        )
 
         for lat, lon in zip(lats, lons):
             lon = np.mod(360 + lon, 360)
@@ -103,6 +114,32 @@ class GITM2d(object):
             )
             out[alts < 50, ix] = 0
             ix += 1
+
+        if edit_enabled and dist is not None:
+            dist = np.asarray(dist)
+            alts = np.asarray(alts)
+            edit_x_index = np.abs(dist - self.cfg.edit_edens_loc_km).argmin()
+            edit_z_index = np.abs(alts - self.cfg.edit_edens_height_km).argmin()
+            x_mask = np.abs(dist - self.cfg.edit_edens_loc_km) <= self.cfg.edit_edens_spread_km
+            z_mask = (
+                np.abs(alts - self.cfg.edit_edens_height_km)
+                <= self.cfg.edit_edens_thickness_km / 2.0
+            )
+            pre_block = out[np.ix_(z_mask, x_mask)].copy()
+            out[np.ix_(z_mask, x_mask)] *= self.cfg.edit_edens_multiplier
+            self.edit_edens_xlim_index = int(edit_x_index)
+            self.edit_edens_height_index = int(edit_z_index)
+            self.edit_edens_block_before = pre_block
+            self.edit_edens_block_after = out[np.ix_(z_mask, x_mask)].copy()
+            logger.info(
+                f"Applied GITM edens edit at range index {self.edit_edens_xlim_index}, "
+                f"height index {self.edit_edens_height_index}, "
+                f"range window={int(x_mask.sum())} cols, "
+                f"alt window={int(z_mask.sum())} rows, "
+                f"center before={float(pre_block[pre_block.shape[0] // 2, pre_block.shape[1] // 2]):.3f}, "
+                f"center after={float(out[self.edit_edens_height_index, self.edit_edens_xlim_index]):.3f}"
+            )
+
         self.param, self.alts = out, galt
         if to_file:
             savemat(to_file, dict(ne=self.param))

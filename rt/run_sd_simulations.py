@@ -176,6 +176,22 @@ class RadarSimulation(object):
             self.base_output_folder,
         )
 
+        dist = rto.bearing_object["dist"]
+        edit_enabled = all(
+            hasattr(self.cfg, key)
+            for key in (
+                "edit_edens_multiplier",
+                "edit_edens_loc_km",
+                "edit_edens_height_km",
+                "edit_edens_thickness_km",
+                "edit_edens_spread_km",
+            )
+        )
+        if edit_enabled:
+            for fname in (rto.edensity_file, rto.sim_fname, rto.fig_name):
+                if os.path.exists(fname):
+                    os.remove(fname)
+
         # Load all the electron density
         if not os.path.exists(rto.edensity_file):
             eden, _ = self.eden_model.fetch_dataset(
@@ -185,9 +201,37 @@ class RadarSimulation(object):
                 rto.bearing_object["ht"],
                 to_file=rto.edensity_file,
                 intp_edens_xlim_index=rto.intp_edens_xlim_index,
+                dist=dist,
             )
         else:
             eden = self.eden_model.load_from_file(rto.edensity_file)
+
+        if edit_enabled:
+            import matplotlib.pyplot as plt
+            from matplotlib.colors import LogNorm
+
+            dist = np.asarray(dist)
+            alts = np.asarray(rto.bearing_object["ht"])
+            x0 = self.cfg.edit_edens_loc_km
+            y0 = self.cfg.edit_edens_height_km
+            xlim = [x0 - self.cfg.edit_edens_spread_km, x0 + self.cfg.edit_edens_spread_km]
+            ylim = [
+                y0 - self.cfg.edit_edens_thickness_km,
+                y0 + self.cfg.edit_edens_thickness_km,
+            ]
+            fig, ax = plt.subplots(figsize=(7, 4))
+            pcm = ax.pcolormesh(dist, alts, eden, shading="auto", norm=LogNorm())
+            ax.set_xlim(xlim)
+            ax.set_ylim(ylim)
+            ax.axvline(x0, color="w", ls="--", lw=1)
+            ax.axhline(y0, color="w", ls="--", lw=1)
+            ax.set_title(f"{self.model.upper()} {self.rad}-{self.beam} edit window")
+            ax.set_xlabel("Ground range [km]")
+            ax.set_ylabel("Height [km]")
+            cbar = fig.colorbar(pcm, ax=ax)
+            cbar.set_label(r"$N_e$ [cm$^{-3}$]")
+            fig.savefig(os.path.join(rto.folder, "edit_debug.png"), dpi=180, bbox_inches="tight")
+            plt.close(fig)
 
         # Load and compile MATLAB - PHaRLAP
         if not os.path.exists(rto.sim_fname):

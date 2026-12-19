@@ -17,6 +17,7 @@
     "run_radar_beam_resolution": true,
     "max_ground_range_km": 4000,
     "number_of_ground_step_km": 800,
+    "edens_horizontal_interpolation": 5000,
     "slant_gate_of_radar": 110,
     "start_height_km": 100,
     "end_height_km": 600,
